@@ -1,0 +1,41 @@
+version: '3.9'
+
+services:
+  h2p-node1:
+    build: ./h2p
+    container_name: h2p-node1
+    ports:
+      - "8080:8080"
+    environment:
+      - NODE_ID=1
+      - NEXT_NODE=http://h2p-node2:8081
+
+  h2p-node2:
+    build: ./h2p
+    container_name: h2p-node2
+    ports:
+      - "8081:8081"
+    environment:
+      - NODE_ID=2
+      - NEXT_NODE=http://h2p-node3:8083
+
+  h2p-node3:
+    build: ./h2p
+    container_name: h2p-node3
+    ports:
+      - "8083:8083"
+    environment:
+      - NODE_ID=3
+      - NEXT_NODE=http://h2p-node1:8080
+
+  api-node:
+    build: ./api-node
+    container_name: api-node
+    ports:
+      - "8082:8082"
+    environment:
+      - TARGET=http://h2p-node1:8080
+    depends_on:
+      - h2p-node1
+      - h2p-node2
+      - h2p-node3
